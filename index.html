@@ -1,58 +1,124 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Daily soccer match predictions and confidence ratings." />
-    <title>PitchPick - Soccer Predictions</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%23d8ff4f%22/><text x=%2250%22 y=%2264%22 text-anchor=%22middle%22 font-size=%2256%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22%23102119%22>P</text></svg>" />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <header class="nav">
-      <a class="brand" href="#" aria-label="PitchPick home">
-        <span class="brand-mark" aria-hidden="true">P</span>
-        <span>Pitch<span>Pick</span></span>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SoccerQuant Pro match projections and odds analysis.">
+  <title>SoccerQuant Pro | Soccer Predictions</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (window.tailwind) window.tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Inter", "sans-serif"], mono: ["JetBrains Mono", "monospace"] },
+          colors: { obsidian: "#0b0f19", card: "#111827", emeraldAccent: "#10b981" }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col pb-20">
+  <header class="sticky top-0 z-30 border-b border-gray-800 bg-[#0b0f19]/95 px-4 py-3 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3">
+      <a class="flex items-center gap-3 text-white no-underline" href="#">
+        <span class="grid h-10 w-10 place-items-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-xl">⚽</span>
+        <span>
+          <strong class="block text-lg">SoccerQuant <span class="text-emerald-400">Pro</span></strong>
+          <small class="font-mono text-[10px] text-gray-400">Dixon-Coles projections · Odds comparison</small>
+        </span>
       </a>
-      <nav aria-label="Main navigation">
-        <a class="active" href="#">Predictions</a>
-        <a href="#results">Results</a>
-        <a href="#method">Method</a>
-      </nav>
-    </header>
+      <span class="hidden rounded-lg border border-gray-800 bg-gray-900 px-3 py-2 font-mono text-xs text-gray-300 sm:block">Data-led projections</span>
+    </div>
+  </header>
 
-    <main>
-      <section class="hero">
-        <div>
-          <p class="eyebrow">Today &middot; 12 December</p>
-          <h1>Match predictions</h1>
-        </div>
-        <div class="form" aria-label="Prediction filters">
-          <label for="league">League</label>
-          <select id="league">
-            <option>All leagues</option>
-            <option>Premier League</option>
-            <option>La Liga</option>
-            <option>Serie A</option>
-            <option>Bundesliga</option>
+  <main class="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-5">
+    <section class="rounded-2xl border border-gray-800 bg-[#111827] p-4">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="field">Competition
+          <select id="leagueSelect">
+            <option value="UEFA Champions League">UEFA Champions League</option>
+            <option value="UEFA Europa League">UEFA Europa League</option>
+            <option value="EPL">Premier League</option>
+            <option value="La Liga">La Liga</option>
+            <option value="Serie A">Serie A</option>
+            <option value="Bundesliga">Bundesliga</option>
+            <option value="Ligue 1">Ligue 1</option>
+            <option value="MLS">MLS</option>
           </select>
+        </label>
+        <label class="field">Match date
+          <input type="date" id="matchDateInput">
+        </label>
+        <label class="field sm:col-span-2">Your Odds API key <span class="font-normal normal-case tracking-normal text-gray-500">(optional; never saved)</span>
+          <input type="password" id="oddsApiKeyInput" autocomplete="off" placeholder="Enter your own key to compare bookmaker odds">
+        </label>
+      </div>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <label class="field rounded-xl border border-gray-800 bg-gray-950/60 p-3">Kelly fraction <span id="kellyValLabel" class="float-right text-emerald-400">0.25x</span>
+          <input type="range" id="kellySlider" min="0.05" max="1" step="0.05" value="0.25">
+        </label>
+        <label class="field rounded-xl border border-gray-800 bg-gray-950/60 p-3">Minimum edge <span id="edgeValLabel" class="float-right text-emerald-400">3.0%</span>
+          <input type="range" id="edgeSlider" min="0" max="12" step="0.5" value="3">
+        </label>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex rounded-xl border border-gray-800 bg-gray-950 p-1">
+          <button id="modeEvBtn" class="mode-btn selected">Only +EV</button>
+          <button id="modeAllBtn" class="mode-btn">All projections</button>
         </div>
-      </section>
+        <button id="runModelBtn" class="w-full rounded-xl bg-emerald-500 px-5 py-3 font-bold text-gray-950 transition hover:bg-emerald-400 sm:w-auto">
+          <span id="runBtnSpinner" class="hidden">⏳ </span>Fetch fixtures &amp; run model
+        </button>
+      </div>
+      <p class="mt-3 text-xs leading-relaxed text-gray-500">The Odds API key is used only in your browser when you request odds. Do not enter a key you do not own. No credentials are embedded in this public site.</p>
+    </section>
 
-      <section class="matches" id="predictions" aria-label="Today's predictions"></section>
+    <nav class="grid grid-cols-3 gap-2" aria-label="App sections">
+      <button class="section-btn selected" data-panel="slate">📊 Daily slate</button>
+      <button class="section-btn" data-panel="scout">🤖 AI &amp; weather</button>
+      <button class="section-btn" data-panel="ledger">🎯 Calibration</button>
+    </nav>
 
-      <section class="method" id="method">
-        <p class="eyebrow">Our approach</p>
-        <h2>Data-led, never certainty-led</h2>
-        <p>Predictions combine recent form, home advantage, and performance trends. Always compare the probability with the market before placing a bet.</p>
-      </section>
-    </main>
+    <section id="panel-slate" class="panel space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p class="eyebrow">Match analysis</p>
+          <h1 id="slateHeaderTitle" class="text-xl font-bold text-white">UEFA Champions League Quant Slate</h1>
+          <p class="mt-1 text-xs text-gray-400">Poisson goal model with Dixon-Coles low-score adjustment; market comparison appears when odds are available.</p>
+        </div>
+        <p id="slateMatchCount" class="font-mono text-xs text-emerald-400" role="status">Ready</p>
+      </div>
+      <div id="slateEmptyState" class="rounded-2xl border border-dashed border-gray-700 bg-[#111827]/60 p-8 text-center">
+        <div class="text-3xl">📡</div>
+        <h2 class="mt-2 font-semibold text-white">Engine standing by</h2>
+        <p class="mx-auto mt-1 max-w-lg text-sm text-gray-400">Choose a competition and date, then fetch fixtures. Add your own Odds API key if you want to compare model probabilities with bookmaker prices.</p>
+      </div>
+      <div id="slateCardsContainer" class="grid gap-3 md:grid-cols-2"></div>
+    </section>
 
-    <footer>
-      <span>PitchPick</span>
-      <p>For entertainment purposes only. Please bet responsibly.</p>
-    </footer>
+    <section id="panel-scout" class="panel hidden rounded-2xl border border-gray-800 bg-[#111827] p-5">
+      <p class="eyebrow">Optional integrations</p>
+      <h2 class="text-lg font-bold text-white">AI scout, weather &amp; cloud sync</h2>
+      <p class="mt-2 text-sm leading-relaxed text-gray-400">These features from the supplied source need server-side Gemini credentials and a configured Firebase project. They are intentionally not activated on this static GitHub Pages site, so private keys are not exposed in the browser.</p>
+    </section>
 
-    <script src="app.js"></script>
-  </body>
+    <section id="panel-ledger" class="panel hidden rounded-2xl border border-gray-800 bg-[#111827] p-5">
+      <p class="eyebrow">Calibration</p>
+      <h2 class="text-lg font-bold text-white">Prediction ledger</h2>
+      <p class="mt-2 text-sm leading-relaxed text-gray-400">Cloud history and Brier-score grading require the Firebase backend configuration. No predictions are currently saved to a cloud database.</p>
+    </section>
+  </main>
+
+  <footer class="border-t border-gray-800 px-4 py-4 text-center text-xs text-gray-500">
+    SoccerQuant Pro · For information and entertainment only. Projections are uncertain, not financial advice. Please bet responsibly.
+  </footer>
+  <div id="toastContainer" class="fixed bottom-24 left-1/2 z-50 w-[92%] max-w-md -translate-x-1/2" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
 </html>
