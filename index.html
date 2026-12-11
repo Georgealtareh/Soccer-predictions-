@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Daily soccer match predictions and confidence ratings." />
+    <title>PitchPick - Soccer Predictions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#" aria-label="PitchPick home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Pitch<span>Pick</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a class="active" href="#">Predictions</a>
+        <a href="#results">Results</a>
+        <a href="#method">Method</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Today &middot; 12 December</p>
+          <h1>Match predictions</h1>
+        </div>
+        <div class="form" aria-label="Prediction filters">
+          <label for="league">League</label>
+          <select id="league">
+            <option>All leagues</option>
+            <option>Premier League</option>
+            <option>La Liga</option>
+            <option>Serie A</option>
+            <option>Bundesliga</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="matches" id="predictions" aria-label="Today's predictions"></section>
+
+      <section class="method" id="method">
+        <p class="eyebrow">Our approach</p>
+        <h2>Data-led, never certainty-led</h2>
+        <p>Predictions combine recent form, home advantage, and performance trends. Always compare the probability with the market before placing a bet.</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>PitchPick</span>
+      <p>For entertainment purposes only. Please bet responsibly.</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
